@@ -1,7 +1,7 @@
 langfuse:
   base_url: https://us.cloud.langfuse.com
-  public-key: pk-lf-10fe6769-5633-4378-8679-a21f9dfaca18
-  secret-key: sk-lf-01e04360-130b-474b-a6b0-327377624de6
+  public-key: publick-key
+  secret-key: secret-key
 
 
 spring:
@@ -46,9 +46,9 @@ management:
   otlp:
     tracing:
 #      endpoint: http://localhost:3000/api/public/otel/v1/traces
-      transport: http
+#      transport: http
       endpoint: https://us.cloud.langfuse.com/api/public/otel/v1/traces
       headers:
 #        Authorization: "Basic cGstbGYtODlkZTQ0MmEtOTliNi00YTEyLWI1MmYtYmZkY2UzY2MyY2FkOnNrLWxmLTRmMmNhNjdkLTUyNjYtNGFlMi1iNjIzLWZlMjllNzJiNzkwMQ=="
-        Authorization: "Basic ${basic-auth}"
+        Authorization: "Basic ${base-auth}"
 

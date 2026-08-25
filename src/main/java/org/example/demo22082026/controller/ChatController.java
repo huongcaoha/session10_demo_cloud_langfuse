@@ -1,7 +1,11 @@
 package org.example.demo22082026.controller;
 
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import dev.langchain4j.model.chat.ChatLanguageModel;
+import org.example.demo22082026.exercise_sumary.CustomerSupportAgent;
 import org.springframework.ai.chat.client.ChatClient;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -14,6 +18,12 @@ import com.langfuse.client.resources.ingestion.types.TraceBody;
 import com.langfuse.client.resources.ingestion.types.TraceEvent;
 import com.langfuse.client.resources.ingestion.types.CreateGenerationBody;
 import com.langfuse.client.resources.ingestion.types.CreateGenerationEvent;
+
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.util.Base64;
 import java.util.UUID;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
@@ -24,6 +34,16 @@ public class ChatController {
     private final ChatLanguageModel chatLanguageModel;
     private final LangfuseClient langfuseClient;
 
+
+    @Value("${langfuse.public-key}")
+    private String langfusePublicKey;
+
+    @Value("${langfuse.secret-key}")
+    private String langfuseSecretKey;
+
+    @Value("${langfuse.base_url}")
+    private String langfuseBaseUrl;
+
     public ChatController(ChatLanguageModel chatLanguageModel, LangfuseClient langfuseClient) {
         this.chatLanguageModel = chatLanguageModel;
         this.langfuseClient = langfuseClient;
@@ -32,9 +52,14 @@ public class ChatController {
     @GetMapping
     public String handleChat(@RequestParam String chat){
         String traceId = UUID.randomUUID().toString();
-        
+
+        String promptTemplate = CustomerSupportAgent.promptTemplate;
+        if(!promptTemplate.isEmpty()){
+            promptTemplate = promptTemplate.replace("{{message}}",chat);
+        }
+
         // Execute LLM call
-        String response = chatLanguageModel.generate(chat);
+        String response = chatLanguageModel.generate(promptTemplate);
         
         try {
             // 1. Create a Trace
@@ -53,7 +78,7 @@ public class ChatController {
                     .id(UUID.randomUUID().toString())
                     .traceId(traceId)
                     .name("langchain4j-generate")
-                    .input(chat)
+                    .input(promptTemplate)
                     .output(response)
                     .build();
             CreateGenerationEvent generationEvent = CreateGenerationEvent.builder()
@@ -75,4 +100,7 @@ public class ChatController {
 
         return response;
     }
+
+
+
 }
